@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="nb">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Oppgaveliste</title>
+  </head>
+  <body>
+    <main>
+      <h1>Status: Mine oppgaver</h1>
+      <p>En enkel demo — laget for å teste skriptsjekker i praksis.</p>
+      <p>Frontend · Backend · Test</p>
+      <ul id="list"></ul>
+    </main>
+    <script>
+      fetch("/api/tasks")
+        .then((res) => res.json())
+        .then((data) => {
+          const list = document.getElementById("list");
+          data.tasks.forEach((task) => {
+            const li = document.createElement("li");
+            li.textContent = task.title;
+            list.appendChild(li);
+          });
+        });
+    </script>
+  </body>
+</html>
