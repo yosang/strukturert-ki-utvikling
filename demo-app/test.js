@@ -21,6 +21,35 @@ async function runTests() {
     const body = await tasksRes.json();
     assert.equal(Array.isArray(body.tasks), true);
 
+    const badPost = await fetch(`${BASE_URL}/api/tasks`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title: "   " }),
+    });
+    assert.equal(badPost.status, 400);
+
+    const goodPost = await fetch(`${BASE_URL}/api/tasks`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title: "Test ny oppgave" }),
+    });
+    assert.equal(goodPost.status, 201);
+    const created = (await goodPost.json()).task;
+    assert.equal(created.done, false);
+
+    const patchRes = await fetch(`${BASE_URL}/api/tasks/${created.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ done: true }),
+    });
+    assert.equal(patchRes.status, 200);
+    assert.equal((await patchRes.json()).task.done, true);
+
+    const delRes = await fetch(`${BASE_URL}/api/tasks/${created.id}`, {
+        method: "DELETE",
+    });
+    assert.equal(delRes.status, 204);
+
     const adminRes = await fetch(`${BASE_URL}/api/admin/export`);
     assert.equal(adminRes.status, 401);
 
