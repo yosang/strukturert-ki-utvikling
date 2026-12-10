@@ -9,3 +9,5 @@ Ikke rediger kode i denne fasen.
    hvilken datamodell eller API kontrakt som legges til, og hvilke edge cases
    som må håndteres.
 4. STOPP og vent på at brukeren godkjenner planen før du går til Fase 2.
+5. Når brukeren har godkjent planen, opprett `.build-state/<build-id>.json`
+   med `"completedPhases": [1]` og en kort oppsummering i `"approvedPlan"`.

@@ -10,11 +10,19 @@
             <h1>Mine oppgaver</h1>
             <p>En enkel demo laget for å teste skriptsjekker i praksis.</p>
             <p>Frontend, backend og test</p>
+            <div>
+                <button type="button" data-filter="all">Alle</button>
+                <button type="button" data-filter="active">Aktive</button>
+                <button type="button" data-filter="completed">Ferdige</button>
+            </div>
             <ul id="list"></ul>
         </main>
         <script>
+            let currentFilter = "all";
+
             async function loadTasks() {
-                const res = await fetch("/api/tasks");
+                const query = currentFilter === "all" ? "" : "?status=" + currentFilter;
+                const res = await fetch("/api/tasks" + query);
                 const data = await res.json();
                 const list = document.getElementById("list");
                 list.innerHTML = "";
@@ -35,6 +43,14 @@
                     list.appendChild(li);
                 });
             }
+
+            document.querySelectorAll("[data-filter]").forEach((btn) => {
+                btn.addEventListener("click", () => {
+                    currentFilter = btn.dataset.filter;
+                    loadTasks();
+                });
+            });
+
             loadTasks();
         </script>
     </body>

@@ -40,8 +40,15 @@ const server = http.createServer(async (req, res) => {
         const url = new URL(req.url || "/", "http://localhost");
 
         if (url.pathname === "/api/tasks" && req.method === "GET") {
+            const status = url.searchParams.get("status");
+            const filtered =
+                status === "active"
+                    ? tasks.filter((t) => !t.done)
+                    : status === "completed"
+                      ? tasks.filter((t) => t.done)
+                      : tasks;
             res.writeHead(200, { "Content-Type": "application/json; charset=utf-8" });
-            res.end(JSON.stringify({ tasks }));
+            res.end(JSON.stringify({ tasks: filtered }));
             return;
         }
 

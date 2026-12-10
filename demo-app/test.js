@@ -50,6 +50,11 @@ async function runTests() {
     });
     assert.equal(delRes.status, 204);
 
+    const activeRes = await fetch(`${BASE_URL}/api/tasks?status=active`);
+    assert.equal(activeRes.status, 200);
+    const activeBody = await activeRes.json();
+    assert.equal(activeBody.tasks.every((t) => !t.done), true);
+
     const adminRes = await fetch(`${BASE_URL}/api/admin/export`);
     assert.equal(adminRes.status, 401);
 

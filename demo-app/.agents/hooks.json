@@ -1,0 +1,11 @@
+{
+  "copy-guard": {
+    "Stop": [
+      {
+        "type": "command",
+        "command": "node hooks/copy-guard-stop.js",
+        "timeout": 15
+      }
+    ]
+  }
+}
