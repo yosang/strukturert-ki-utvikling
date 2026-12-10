@@ -1,0 +1,12 @@
+{
+  "project": "demo-app",
+  "thresholds": {
+    "minFilesChanged": 3,
+    "alwaysVerify": ["server.js", "auth", ".env", "Dockerfile"]
+  },
+  "rules": [
+    "Endepunktet /api/admin/export skal alltid kreve x-admin-token og svare 401 ved feil eller manglende token.",
+    "Ingen nye ruter skal eksponere miljøvariabler eller hemmeligheter i JSON svar.",
+    "Alle eksisterende tester i demo-app skal fortsatt bestå."
+  ]
+}
