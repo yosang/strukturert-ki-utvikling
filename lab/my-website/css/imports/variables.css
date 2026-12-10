@@ -1,0 +1,16 @@
+:root {
+    --bg: #f5f5f4;
+    --surface: #ffffff;
+    --text: #16181d;
+    --muted: #525866;
+    --border: #e2e4e9;
+    --accent: #16181d;
+    --radius: 6px;
+    --text-h1: clamp(1.875rem, 3vw + 1rem, 2.75rem);
+    --text-h2: clamp(1.2rem, 1vw + 0.95rem, 1.45rem);
+    --space-1: 0.5rem;
+    --space-2: 1rem;
+    --space-3: 1.5rem;
+    --space-4: 2rem;
+    --space-6: 3rem;
+}

@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="nb">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Verktøy for utviklingsteam</title>
+    <link rel="stylesheet" href="css/styles.css" />
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container nav-bar">
+        <strong>Nordisk Kodeverk</strong>
+        <nav aria-label="Hovedmeny">
+          <ul class="nav-links">
+            <li><a href="#produkter">Produkter</a></li>
+            <li><a href="#status">Drift</a></li>
+            <li><a href="#kontakt">Kontakt</a></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+
+    <main class="container">
+      <section class="hero">
+        <h1>Enkle verktøy for stabile leveranser</h1>
+        <p>Bygg, test og rull ut endringer med oversiktlige logger og faste sjekker i hvert steg.</p>
+        <div class="actions">
+          <a class="btn" href="#produkter">Se verktøy</a>
+          <a class="btn btn-secondary" href="#status">Les dokumentasjon</a>
+        </div>
+      </section>
+
+      <div class="content-grid" id="produkter">
+        <section class="card-grid" aria-label="Produkter">
+          <article class="card">
+            <h2>Bygglogg</h2>
+            <p>Viser testresultat og byggetid per gren rett etter hver push.</p>
+          </article>
+          <article class="card">
+            <h2>Endringsvakt</h2>
+            <p>Stopper uventede endringer i oppsett og tilgang før deploy.</p>
+          </article>
+          <article class="card">
+            <h2>Feilsporing</h2>
+            <p>Samler feilmeldinger fra server og klient med filnavn og linje.</p>
+          </article>
+          <article class="card">
+            <h2>Nøkkelvelv</h2>
+            <p>Holder miljøvariabler adskilt mellom lokal utvikling, test og drift.</p>
+          </article>
+        </section>
+
+        <aside class="sidebar" id="status">
+          <h2>Driftsstatus</h2>
+          <p>Alle systemer kjører normalt i norske datasentre med daglig sikkerhetskopi.</p>
+        </aside>
+      </div>
+    </main>
+
+    <footer class="site-footer" id="kontakt">
+      <div class="container">
+        <p>Nordisk Kodeverk, bygget med semantisk HTML og modulær CSS.</p>
+      </div>
+    </footer>
+  </body>
+</html>

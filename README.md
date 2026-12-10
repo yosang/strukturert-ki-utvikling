@@ -13,7 +13,7 @@ node -v
 npm --prefix demo-app test
 ```
 
-Får du en feilmelding i Windows PowerShell om at `npm.ps1` er sperret, kan du bruke `npm.cmd --prefix demo-app test` eller kjøre `node demo-app/test.mjs` direkte.
+Får du en feilmelding i Windows PowerShell om at `npm.ps1` er sperret, kan du bruke `npm.cmd --prefix demo-app test` eller kjøre `node demo-app/test.js` direkte.
 
 Vil du starte øvingsappen i nettleseren, kjører du kommandoen under og åpner `http://localhost:4000`.
 
@@ -34,7 +34,7 @@ Hvert kapittel har sin egen ferdige gren i Git slik at du når som helst kan sam
 - `kapittel-2-ferdig` inneholder `lab/my-website/` med `AGENTS.md` og `clean-ui`.
 - `kapittel-3-ferdig` inneholder `copy-guard` og `proof-verify`.
 - `kapittel-4-ferdig` inneholder `project-init`, `feature-slice`, Prettier og nye API ruter.
-- `kapittel-5-ferdig` inneholder `verify-phase.mjs`, oppgavefilter, lokale hooks og GitHub Actions.
+- `kapittel-5-ferdig` inneholder `verify-phase.js`, oppgavefilter, lokale hooks og GitHub Actions.
 - `kapittel-6-ferdig` inneholder fillagring på disk, `architecture-trail`, kodekart og arkitekturlogg.
 
 ## Vanlige feller å være obs på
