@@ -3,7 +3,7 @@
 Dette repoet inneholder to arbeidsområder for praktisk arbeid med KI agenter.
 
 - `lab/` brukes til å bygge gjenbrukbare ferdigheter (`SKILL.md`), Node skript og manifester.
-- `demo-app/` er en frittstående Node.js HTTP server med tilhørende tester i `demo-app/test.mjs`.
+- `demo-app/` er en frittstående Node.js HTTP server med tilhørende tester i `demo-app/test.js`.
 
 ## Faste rammer
 
