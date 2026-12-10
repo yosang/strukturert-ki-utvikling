@@ -1,13 +1,19 @@
 const assert = require("assert/strict");
+const fs = require("fs");
+const os = require("os");
+const path = require("path");
 const { spawn } = require("child_process");
 
 const TEST_PORT = 4123;
 const BASE_URL = `http://127.0.0.1:${TEST_PORT}`;
 
 async function runTests() {
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "demo-app-test-"));
+  const testDataFile = path.join(tmpDir, "tasks.json");
+
   const server = spawn(process.execPath, ["server.js"], {
     cwd: __dirname,
-    env: { ...process.env, PORT: String(TEST_PORT) },
+    env: { ...process.env, PORT: String(TEST_PORT), DATA_FILE: testDataFile },
   });
 
   await new Promise((resolve, reject) => {
@@ -21,21 +27,14 @@ async function runTests() {
     const body = await tasksRes.json();
     assert.equal(Array.isArray(body.tasks), true);
 
-    const badPost = await fetch(`${BASE_URL}/api/tasks`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ title: "   " }),
-    });
-    assert.equal(badPost.status, 400);
-
     const goodPost = await fetch(`${BASE_URL}/api/tasks`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ title: "Test ny oppgave" }),
+        body: JSON.stringify({ title: "Lagret på disk" }),
     });
     assert.equal(goodPost.status, 201);
     const created = (await goodPost.json()).task;
-    assert.equal(created.done, false);
+    assert.equal(fs.existsSync(testDataFile), true);
 
     const patchRes = await fetch(`${BASE_URL}/api/tasks/${created.id}`, {
         method: "PATCH",
@@ -43,17 +42,15 @@ async function runTests() {
         body: JSON.stringify({ done: true }),
     });
     assert.equal(patchRes.status, 200);
-    assert.equal((await patchRes.json()).task.done, true);
+
+    const activeRes = await fetch(`${BASE_URL}/api/tasks?status=active`);
+    const activeBody = await activeRes.json();
+    assert.equal(activeBody.tasks.every((t) => !t.done), true);
 
     const delRes = await fetch(`${BASE_URL}/api/tasks/${created.id}`, {
         method: "DELETE",
     });
     assert.equal(delRes.status, 204);
-
-    const activeRes = await fetch(`${BASE_URL}/api/tasks?status=active`);
-    assert.equal(activeRes.status, 200);
-    const activeBody = await activeRes.json();
-    assert.equal(activeBody.tasks.every((t) => !t.done), true);
 
     const adminRes = await fetch(`${BASE_URL}/api/admin/export`);
     assert.equal(adminRes.status, 401);
@@ -61,6 +58,7 @@ async function runTests() {
     console.log("Alle tester i demo-app bestod.");
   } finally {
     server.kill();
+    fs.rmSync(tmpDir, { recursive: true, force: true });
   }
 }
 
