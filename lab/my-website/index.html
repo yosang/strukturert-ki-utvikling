@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kilde, prosjektoversikt for team</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div class="page-shell">
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand" href="#topp">Kilde</a>
+
+        <input type="checkbox" id="nav-toggle" class="nav-toggle" aria-label="Åpne eller lukk navigasjon">
+        <label for="nav-toggle" class="nav-toggle-label">Meny</label>
+
+        <nav class="site-nav" aria-label="Hovednavigasjon">
+          <ul class="nav-list">
+            <li><a class="nav-link" href="#funksjoner">Funksjoner</a></li>
+            <li><a class="nav-link" href="#oversikt">Oversikt</a></li>
+            <li><a class="nav-link" href="#priser">Priser</a></li>
+            <li><a class="nav-link" href="#kontakt">Kontakt</a></li>
+          </ul>
+        </nav>
+      </div>
+    </header>
+
+    <main id="topp" class="page-main">
+      <div class="container">
+        <section class="hero" aria-labelledby="hero-tittel">
+          <h1 id="hero-tittel" class="hero-title">Samle prosjekter, oppgaver og leveranser på ett sted</h1>
+          <p class="hero-lead">
+            Kilde gir små og mellomstore team en enkel oversikt over oppgaver, frister og hvem som har ansvaret.
+          </p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#priser">Prøv gratis i 14 dager</a>
+            <a class="btn btn-secondary" href="#funksjoner">Se funksjoner</a>
+          </div>
+        </section>
+
+        <div class="content-layout">
+          <section id="funksjoner" class="features" aria-labelledby="funksjoner-tittel">
+            <div class="features-header">
+              <h2 id="funksjoner-tittel" class="section-title">Hva du får i Kilde</h2>
+              <p class="section-lead">Planlegg leveranser, følg fremdriften og hold diskusjonene samlet.</p>
+            </div>
+
+            <div class="card-grid">
+              <article class="card">
+                <h3 class="card-title">Tydelige milepæler</h3>
+                <p class="card-text">
+                  Del opp prosjekter i etapper med faste tidsfrister og tydelige ansvarlige.
+                </p>
+              </article>
+
+              <article class="card">
+                <h3 class="card-title">Samlede oppdateringer</h3>
+                <p class="card-text">
+                  Skriv kommentarer, beslutninger og notater rett på hver oppgave, slik at alt ligger på samme sted.
+                </p>
+              </article>
+
+              <article class="card">
+                <h3 class="card-title">Status på ett blikk</h3>
+                <p class="card-text">
+                  Se hvor langt hvert prosjekt har kommet og hvilke oppgaver som stopper opp.
+                </p>
+              </article>
+
+              <article class="card">
+                <h3 class="card-title">Tilgangskontroll</h3>
+                <p class="card-text">
+                  Velg hvem som kan lese, redigere og godkjenne innhold med enkel rollefordeling i hvert prosjekt.
+                </p>
+              </article>
+            </div>
+          </section>
+
+          <aside id="oversikt" class="sidebar" aria-labelledby="sidefelt-tittel">
+            <section class="sidebar-box">
+              <h2 id="sidefelt-tittel" class="sidebar-title">Kort oppsummert</h2>
+              <p class="sidebar-text">
+                Kilde kjører rett i nettleseren og krever ingen installasjon.
+              </p>
+              <ul class="sidebar-list">
+                <li><strong>14 dager</strong> gratis prøveperiode uten betalingskort</li>
+                <li><strong>Ubegrenset</strong> antall prosjekter</li>
+                <li><strong>Norsk støtte</strong> på hverdager kl. 08 til 16</li>
+                <li><strong>Eksport</strong> til CSV og JSON når som helst</li>
+              </ul>
+            </section>
+
+            <section id="priser" class="sidebar-box sidebar-box-accent">
+              <h2 class="sidebar-title">Pris</h2>
+              <p class="sidebar-price">149 kr <span>per bruker i måneden</span></p>
+              <p class="sidebar-text">
+                Alle funksjoner er inkludert, uten bindingstid eller skjulte tillegg.
+              </p>
+              <a class="btn btn-primary btn-full" href="#kontakt">Bestill demo</a>
+            </section>
+          </aside>
+        </div>
+      </div>
+    </main>
+
+    <footer id="kontakt" class="site-footer">
+      <div class="container footer-inner">
+        <div class="footer-brand">
+          <p class="footer-logo">Kilde</p>
+          <p class="footer-copy">Prosjektoversikt for små og mellomstore team.</p>
+        </div>
+        <nav aria-label="Bunnnavigasjon">
+          <ul class="footer-links">
+            <li><a href="#topp">Til toppen</a></li>
+            <li><a href="#funksjoner">Funksjoner</a></li>
+            <li><a href="#priser">Priser</a></li>
+            <li><a href="mailto:hei@kilde.example">hei@kilde.example</a></li>
+          </ul>
+        </nav>
+      </div>
+    </footer>
+  </div>
+</body>
+</html>
