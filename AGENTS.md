@@ -9,3 +9,4 @@ Dette repoet inneholder to arbeidsområder for praktisk arbeid med KI agenter.
 
 - Serveren i `demo-app/` kjører på innebygde Node.js moduler uten eksterne pakker i `dependencies`.
 - Kjør `npm --prefix demo-app test` for å verifisere at eksisterende endepunkter i `demo-app/` fungerer.
+- Etter hver fullførte oppgave, sjekk git status og foreslå små, logiske commits med Conventional Commits (aldri git push --force).
