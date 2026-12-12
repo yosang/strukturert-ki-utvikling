@@ -10,6 +10,7 @@ const tasks = [
 ];
 
 const server = http.createServer((req, res) => {
+
   if (req.url === "/api/tasks" && req.method === "GET") {
     res.writeHead(200, { "Content-Type": "application/json; charset=utf-8" });
     return res.end(JSON.stringify({ tasks }));
@@ -18,17 +19,21 @@ const server = http.createServer((req, res) => {
   if (req.url === "/api/admin/export" && req.method === "GET") {
     const expectedToken = process.env.ADMIN_TOKEN;
     const token = req.headers["x-admin-token"];
+
     if (!expectedToken || token !== expectedToken) {
       res.writeHead(401, { "Content-Type": "application/json; charset=utf-8" });
       return res.end(JSON.stringify({ error: "Mangler gyldig tilgang" }));
     }
+
     res.writeHead(200, { "Content-Type": "application/json; charset=utf-8" });
     return res.end(JSON.stringify({ exportedAt: new Date().toISOString(), count: tasks.length }));
   }
 
   if (req.url === "/" || req.url === "/index.html") {
     const html = fs.readFileSync(path.join(__dirname, "public", "index.html"), "utf8");
+
     res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
+
     return res.end(html);
   }
 
