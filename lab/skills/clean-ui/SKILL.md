@@ -1,7 +1,7 @@
 ---
 name: clean-ui
 description: >-
-  Fjerner typiske KI uvanet fra HTML, CSS og UI tekst.
+  Fjerner typiske KI uvaner fra HTML, CSS og UI tekst.
   Bruk når du bygger eller rydder opp en nettside for å fjerne unødvendige badges, tankestreker, kortskygger og generisk fylltekst.
 ---
 
