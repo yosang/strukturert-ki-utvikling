@@ -9,14 +9,17 @@
   "commands": {
     "dev": null,
     "build": null,
+    "format": "npm run format",
     "test": "npm test",
     "typecheck": null,
     "lint": null
   },
   "structure": [
     ".agents/",
+    ".prettierrc",
     "README.md",
     "data/",
+    "package-lock.json",
     "package.json",
     "proof.json",
     "public/",

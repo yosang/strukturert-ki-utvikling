@@ -1,7 +1,7 @@
 # Fase 3. Stabilisering og verifisering
 
 1. Kjør alle tilgjengelige kommandoer fra `manifest.commands` i rekkefølgen
-   `test`, `typecheck`, `lint`, `build`. Hopp kun over kommandoer som er
+   `format`, `test`, `typecheck`, `lint`, `build`. Hopp kun over kommandoer som er
    `null`.
 2. Hvis en kommando feiler, rett feilen og kjør på nytt (maks 3 forsøk).
 3. Fjern eventuell midlertidig feilsøkingskode eller ubrukte variabler.

@@ -50,6 +50,7 @@ const manifest = {
     commands: {
         dev: scripts.dev ? "npm run dev" : null,
         build: scripts.build ? "npm run build" : null,
+        format: scripts.format ? "npm run format" : null,
         test: scripts.test ? "npm test" : null,
         typecheck: scripts.typecheck ? "npm run typecheck" : null,
         lint: scripts.lint ? "npm run lint" : null
