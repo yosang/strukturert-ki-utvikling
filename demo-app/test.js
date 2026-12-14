@@ -21,6 +21,42 @@ async function runTests() {
     const body = await tasksRes.json();
     assert.equal(Array.isArray(body.tasks), true);
 
+    const createRes = await fetch(`${BASE_URL}/api/tasks`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ title: "  Ny oppgave  " }),
+    });
+    assert.equal(createRes.status, 201);
+    const createdTask = await createRes.json();
+    assert.equal(createdTask.id, 3);
+    assert.equal(createdTask.title, "Ny oppgave");
+    assert.equal(createdTask.done, false);
+
+    const afterCreateRes = await fetch(`${BASE_URL}/api/tasks`);
+    const afterCreateBody = await afterCreateRes.json();
+    assert.equal(afterCreateBody.tasks.some((t) => t.id === 3 && t.title === "Ny oppgave"), true);
+
+    const missingTitleRes = await fetch(`${BASE_URL}/api/tasks`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({}),
+    });
+    assert.equal(missingTitleRes.status, 400);
+
+    const blankTitleRes = await fetch(`${BASE_URL}/api/tasks`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ title: "   " }),
+    });
+    assert.equal(blankTitleRes.status, 400);
+
+    const invalidJsonRes = await fetch(`${BASE_URL}/api/tasks`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: "{ugyldig",
+    });
+    assert.equal(invalidJsonRes.status, 400);
+
     const adminRes = await fetch(`${BASE_URL}/api/admin/export`);
     assert.equal(adminRes.status, 401);
 

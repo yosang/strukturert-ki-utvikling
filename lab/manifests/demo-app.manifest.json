@@ -1,0 +1,26 @@
+{
+  "manifestVersion": "1.0",
+  "project": {
+    "name": "demo-app",
+    "rootDir": "demo-app",
+    "language": "javascript",
+    "framework": "node-builtin"
+  },
+  "commands": {
+    "dev": null,
+    "build": null,
+    "test": "npm test",
+    "typecheck": null,
+    "lint": null
+  },
+  "structure": [
+    ".agents/",
+    "README.md",
+    "data/",
+    "package.json",
+    "proof.json",
+    "public/",
+    "server.js",
+    "test.js"
+  ]
+}

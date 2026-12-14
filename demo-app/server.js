@@ -16,6 +16,36 @@ const server = http.createServer((req, res) => {
     return res.end(JSON.stringify({ tasks }));
   }
 
+  if (req.url === "/api/tasks" && req.method === "POST") {
+    let body = "";
+    req.on("data", (chunk) => {
+      body += chunk;
+    });
+    req.on("end", () => {
+      let data;
+      try {
+        data = body ? JSON.parse(body) : {};
+      } catch {
+        res.writeHead(400, { "Content-Type": "application/json; charset=utf-8" });
+        return res.end(JSON.stringify({ error: "Ugyldig JSON" }));
+      }
+
+      const title = typeof data?.title === "string" ? data.title.trim() : "";
+      if (!title) {
+        res.writeHead(400, { "Content-Type": "application/json; charset=utf-8" });
+        return res.end(JSON.stringify({ error: "Feltet title mangler" }));
+      }
+
+      const nextId = tasks.length ? Math.max(...tasks.map((t) => t.id)) + 1 : 1;
+      const newTask = { id: nextId, title, done: false };
+      tasks.push(newTask);
+
+      res.writeHead(201, { "Content-Type": "application/json; charset=utf-8" });
+      return res.end(JSON.stringify(newTask));
+    });
+    return;
+  }
+
   if (req.url === "/api/admin/export" && req.method === "GET") {
     const expectedToken = process.env.ADMIN_TOKEN;
     const token = req.headers["x-admin-token"];
