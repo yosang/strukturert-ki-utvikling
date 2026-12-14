@@ -1,9 +1,9 @@
 ---
 name: proof-verify
 description: >-
-  Uavhengig kontroll av kodeendringer etter Proof Agent mønsteret. Bruk alltid
-  når tre eller flere filer er endret, når kritiske filer er rørt, eller når
-  brukeren ber om uavhengig verifisering før commit.
+    Uavhengig kontroll av kodeendringer etter Proof Agent mønsteret. Bruk alltid
+    når tre eller flere filer er endret, når kritiske filer er rørt, eller når
+    brukeren ber om uavhengig verifisering før commit.
 ---
 
 # proof-verify

@@ -1,8 +1,8 @@
 ---
 name: copy-guard
 description: >-
-  Mekanisk språksjekk for HTML, Markdown og UI tekst.
-  Kjør alltid etter redigering av tekstfiler for å fange tankestreker, midtpunkt og kolon i overskrifter med eksakt linjenummer.
+    Mekanisk språksjekk for HTML, Markdown og UI tekst.
+    Kjør alltid etter redigering av tekstfiler for å fange tankestreker, midtpunkt og kolon i overskrifter med eksakt linjenummer.
 ---
 
 # copy-guard

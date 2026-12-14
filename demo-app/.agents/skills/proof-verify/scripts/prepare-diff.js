@@ -15,18 +15,20 @@ function runGit(args) {
 const trackedRaw = runGit(["diff", "HEAD", "--name-only", "--", "."]);
 const untrackedRaw = runGit(["ls-files", "--others", "--exclude-standard", "."]);
 const untrackedFiles = untrackedRaw ? untrackedRaw.split(/\r?\n/) : [];
-const changedFiles = [
-    ...(trackedRaw ? trackedRaw.split(/\r?\n/) : []),
-    ...untrackedFiles,
-];
+const changedFiles = [...(trackedRaw ? trackedRaw.split(/\r?\n/) : []), ...untrackedFiles];
 
 const untrackedDiffs = untrackedFiles.map((file) => {
     const content = fs.readFileSync(path.resolve(targetRepo, file), "utf8");
-    const addedLines = content.split(/\r?\n/).map((line) => `+${line}`).join("\n");
+    const addedLines = content
+        .split(/\r?\n/)
+        .map((line) => `+${line}`)
+        .join("\n");
     return `diff --git a/${file} b/${file}\nnew file\n--- /dev/null\n+++ b/${file}\n${addedLines}`;
 });
 
-const diffText = [runGit(["diff", "HEAD", "--", "."]), ...untrackedDiffs].filter(Boolean).join("\n\n");
+const diffText = [runGit(["diff", "HEAD", "--", "."]), ...untrackedDiffs]
+    .filter(Boolean)
+    .join("\n\n");
 
 if (changedFiles.length === 0) {
     console.log("Ingen ucommitede endringer funnet i arbeidsmappen.");
@@ -44,7 +46,7 @@ if (configPath && fs.existsSync(configPath)) {
 }
 
 const sensitiveHits = changedFiles.filter((file) =>
-    config.thresholds.alwaysVerify.some((pattern) => file.includes(pattern))
+    config.thresholds.alwaysVerify.some((pattern) => file.includes(pattern)),
 );
 
 const shouldVerify =

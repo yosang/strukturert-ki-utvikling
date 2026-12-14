@@ -5,72 +5,73 @@ const path = require("path");
 const PORT = process.env.PORT || 4000;
 
 const tasks = [
-  { id: 1, title: "Sett opp prosjektregler i AGENTS.md", done: true },
-  { id: 2, title: "Bygg mekanisk sjekkskript i Node", done: false },
+    { id: 1, title: "Sett opp prosjektregler i AGENTS.md", done: true },
+    { id: 2, title: "Bygg mekanisk sjekkskript i Node", done: false },
 ];
 
 const server = http.createServer((req, res) => {
-
-  if (req.url === "/api/tasks" && req.method === "GET") {
-    res.writeHead(200, { "Content-Type": "application/json; charset=utf-8" });
-    return res.end(JSON.stringify({ tasks }));
-  }
-
-  if (req.url === "/api/tasks" && req.method === "POST") {
-    let body = "";
-    req.on("data", (chunk) => {
-      body += chunk;
-    });
-    req.on("end", () => {
-      let data;
-      try {
-        data = body ? JSON.parse(body) : {};
-      } catch {
-        res.writeHead(400, { "Content-Type": "application/json; charset=utf-8" });
-        return res.end(JSON.stringify({ error: "Ugyldig JSON" }));
-      }
-
-      const title = typeof data?.title === "string" ? data.title.trim() : "";
-      if (!title) {
-        res.writeHead(400, { "Content-Type": "application/json; charset=utf-8" });
-        return res.end(JSON.stringify({ error: "Feltet title mangler" }));
-      }
-
-      const nextId = tasks.length ? Math.max(...tasks.map((t) => t.id)) + 1 : 1;
-      const newTask = { id: nextId, title, done: false };
-      tasks.push(newTask);
-
-      res.writeHead(201, { "Content-Type": "application/json; charset=utf-8" });
-      return res.end(JSON.stringify(newTask));
-    });
-    return;
-  }
-
-  if (req.url === "/api/admin/export" && req.method === "GET") {
-    const expectedToken = process.env.ADMIN_TOKEN;
-    const token = req.headers["x-admin-token"];
-
-    if (!expectedToken || token !== expectedToken) {
-      res.writeHead(401, { "Content-Type": "application/json; charset=utf-8" });
-      return res.end(JSON.stringify({ error: "Mangler gyldig tilgang" }));
+    if (req.url === "/api/tasks" && req.method === "GET") {
+        res.writeHead(200, { "Content-Type": "application/json; charset=utf-8" });
+        return res.end(JSON.stringify({ tasks }));
     }
 
-    res.writeHead(200, { "Content-Type": "application/json; charset=utf-8" });
-    return res.end(JSON.stringify({ exportedAt: new Date().toISOString(), count: tasks.length }));
-  }
+    if (req.url === "/api/tasks" && req.method === "POST") {
+        let body = "";
+        req.on("data", (chunk) => {
+            body += chunk;
+        });
+        req.on("end", () => {
+            let data;
+            try {
+                data = body ? JSON.parse(body) : {};
+            } catch {
+                res.writeHead(400, { "Content-Type": "application/json; charset=utf-8" });
+                return res.end(JSON.stringify({ error: "Ugyldig JSON" }));
+            }
 
-  if (req.url === "/" || req.url === "/index.html") {
-    const html = fs.readFileSync(path.join(__dirname, "public", "index.html"), "utf8");
+            const title = typeof data?.title === "string" ? data.title.trim() : "";
+            if (!title) {
+                res.writeHead(400, { "Content-Type": "application/json; charset=utf-8" });
+                return res.end(JSON.stringify({ error: "Feltet title mangler" }));
+            }
 
-    res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
+            const nextId = tasks.length ? Math.max(...tasks.map((t) => t.id)) + 1 : 1;
+            const newTask = { id: nextId, title, done: false };
+            tasks.push(newTask);
 
-    return res.end(html);
-  }
+            res.writeHead(201, { "Content-Type": "application/json; charset=utf-8" });
+            return res.end(JSON.stringify(newTask));
+        });
+        return;
+    }
 
-  res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
-  res.end("Ikke funnet");
+    if (req.url === "/api/admin/export" && req.method === "GET") {
+        const expectedToken = process.env.ADMIN_TOKEN;
+        const token = req.headers["x-admin-token"];
+
+        if (!expectedToken || token !== expectedToken) {
+            res.writeHead(401, { "Content-Type": "application/json; charset=utf-8" });
+            return res.end(JSON.stringify({ error: "Mangler gyldig tilgang" }));
+        }
+
+        res.writeHead(200, { "Content-Type": "application/json; charset=utf-8" });
+        return res.end(
+            JSON.stringify({ exportedAt: new Date().toISOString(), count: tasks.length }),
+        );
+    }
+
+    if (req.url === "/" || req.url === "/index.html") {
+        const html = fs.readFileSync(path.join(__dirname, "public", "index.html"), "utf8");
+
+        res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
+
+        return res.end(html);
+    }
+
+    res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
+    res.end("Ikke funnet");
 });
 
 server.listen(PORT, () => {
-  console.log(`Demo app kjører på http://localhost:${PORT}`);
+    console.log(`Demo app kjører på http://localhost:${PORT}`);
 });

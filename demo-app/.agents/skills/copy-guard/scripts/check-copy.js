@@ -47,11 +47,21 @@ function checkFile(filePath) {
         const proseLine = line.replace(/`[^`]*`/g, "");
 
         if (proseLine.includes("—") || proseLine.includes("–")) {
-            findings.push({ filePath, lineNumber, rule: "Inneholder tankestrek", text: line.trim() });
+            findings.push({
+                filePath,
+                lineNumber,
+                rule: "Inneholder tankestrek",
+                text: line.trim(),
+            });
         }
 
         if (proseLine.includes("·")) {
-            findings.push({ filePath, lineNumber, rule: "Inneholder midtpunkt", text: line.trim() });
+            findings.push({
+                filePath,
+                lineNumber,
+                rule: "Inneholder midtpunkt",
+                text: line.trim(),
+            });
         }
 
         const isMarkdownHeading = /^#{1,6}\s+.*:/.test(line);

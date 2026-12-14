@@ -1,8 +1,8 @@
 ---
 name: clean-ui
 description: >-
-  Fjerner typiske KI uvaner fra HTML, CSS og UI tekst.
-  Bruk når du bygger eller rydder opp en nettside for å fjerne unødvendige badges, tankestreker, kortskygger og generisk fylltekst.
+    Fjerner typiske KI uvaner fra HTML, CSS og UI tekst.
+    Bruk når du bygger eller rydder opp en nettside for å fjerne unødvendige badges, tankestreker, kortskygger og generisk fylltekst.
 ---
 
 # clean-ui
@@ -16,5 +16,6 @@ Språkmodeller faller lett tilbake på de samme visuelle og språklige vanene (s
 - Hold overskifter rene uten titler med kolon (Skriv `Mine produkter` fremfor `Oversikt: Mine Produkter`).
 
 ## Regler for tekest
+
 - Bruk aldri tankestreker eller midtpunkt i synlig tekst. Bruk heller vanlig komma, punktum eller bindeord.
 - Kutt overdreven reklametekst og fyllsetninger. Skriv heller kort og konkret hva produktet faktisk gjør.
