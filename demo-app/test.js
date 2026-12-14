@@ -60,6 +60,75 @@ async function runTests() {
         });
         assert.equal(invalidJsonRes.status, 400);
 
+        const markDoneRes = await fetch(`${BASE_URL}/api/tasks/${createdTask.id}`, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ done: true }),
+        });
+        assert.equal(markDoneRes.status, 200);
+        const markedDoneTask = await markDoneRes.json();
+        assert.equal(markedDoneTask.id, createdTask.id);
+        assert.equal(markedDoneTask.title, "Ny oppgave");
+        assert.equal(markedDoneTask.done, true);
+
+        const afterMarkDoneRes = await fetch(`${BASE_URL}/api/tasks`);
+        const afterMarkDoneBody = await afterMarkDoneRes.json();
+        assert.equal(
+            afterMarkDoneBody.tasks.some((t) => t.id === createdTask.id && t.done === true),
+            true,
+        );
+
+        const markDoneAgainRes = await fetch(`${BASE_URL}/api/tasks/${createdTask.id}`, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ done: true }),
+        });
+        assert.equal(markDoneAgainRes.status, 200);
+        assert.equal((await markDoneAgainRes.json()).done, true);
+
+        const markUndoneRes = await fetch(`${BASE_URL}/api/tasks/${createdTask.id}`, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ done: false }),
+        });
+        assert.equal(markUndoneRes.status, 200);
+        assert.equal((await markUndoneRes.json()).done, false);
+
+        const patchMissingDoneRes = await fetch(`${BASE_URL}/api/tasks/${createdTask.id}`, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({}),
+        });
+        assert.equal(patchMissingDoneRes.status, 400);
+
+        const patchNonBoolDoneRes = await fetch(`${BASE_URL}/api/tasks/${createdTask.id}`, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ done: "true" }),
+        });
+        assert.equal(patchNonBoolDoneRes.status, 400);
+
+        const patchInvalidJsonRes = await fetch(`${BASE_URL}/api/tasks/${createdTask.id}`, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: "{ugyldig",
+        });
+        assert.equal(patchInvalidJsonRes.status, 400);
+
+        const patchMissingTaskRes = await fetch(`${BASE_URL}/api/tasks/999`, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ done: true }),
+        });
+        assert.equal(patchMissingTaskRes.status, 404);
+
+        const patchInvalidIdRes = await fetch(`${BASE_URL}/api/tasks/abc`, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ done: true }),
+        });
+        assert.equal(patchInvalidIdRes.status, 404);
+
         const deleteRes = await fetch(`${BASE_URL}/api/tasks/${createdTask.id}`, {
             method: "DELETE",
         });

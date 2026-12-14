@@ -13,13 +13,61 @@
             <ul id="list"></ul>
         </main>
         <script>
+            /**
+             * Oppdaterer ferdigstatus for en oppgave mot API-et.
+             *
+             * @param {number} taskId
+             * @param {boolean} done
+             * @returns {Promise<{ id: number, title: string, done: boolean }>}
+             */
+            async function updateTaskDone(taskId, done) {
+                const res = await fetch(`/api/tasks/${taskId}`, {
+                    method: "PATCH",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ done }),
+                });
+
+                if (!res.ok) {
+                    throw new Error("Kunne ikke oppdatere oppgave");
+                }
+
+                return res.json();
+            }
+
             fetch("/api/tasks")
                 .then((res) => res.json())
                 .then((data) => {
                     const list = document.getElementById("list");
+
                     data.tasks.forEach((task) => {
                         const li = document.createElement("li");
-                        li.textContent = task.title;
+                        const label = document.createElement("label");
+                        const checkbox = document.createElement("input");
+                        const text = document.createElement("span");
+
+                        checkbox.type = "checkbox";
+                        checkbox.checked = Boolean(task.done);
+                        text.textContent = ` ${task.title}`;
+                        text.style.textDecoration = task.done ? "line-through" : "none";
+
+                        checkbox.addEventListener("change", async () => {
+                            const nextDone = checkbox.checked;
+                            checkbox.disabled = true;
+
+                            try {
+                                const updated = await updateTaskDone(task.id, nextDone);
+                                checkbox.checked = Boolean(updated.done);
+                                text.style.textDecoration = updated.done ? "line-through" : "none";
+                            } catch {
+                                checkbox.checked = !nextDone;
+                            } finally {
+                                checkbox.disabled = false;
+                            }
+                        });
+
+                        label.appendChild(checkbox);
+                        label.appendChild(text);
+                        li.appendChild(label);
                         list.appendChild(li);
                     });
                 });
