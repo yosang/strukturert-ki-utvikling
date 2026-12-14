@@ -4,10 +4,6 @@
     "private": true,
     "scripts": {
         "start": "node server.js",
-        "test": "node test.js",
-        "format": "prettier --write ."
-    },
-    "devDependencies": {
-        "prettier": "^3.10.3"
+        "test": "node test.js"
     }
 }
