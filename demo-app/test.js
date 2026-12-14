@@ -60,6 +60,36 @@ async function runTests() {
         });
         assert.equal(invalidJsonRes.status, 400);
 
+        const deleteRes = await fetch(`${BASE_URL}/api/tasks/${createdTask.id}`, {
+            method: "DELETE",
+        });
+        assert.equal(deleteRes.status, 204);
+        assert.equal(await deleteRes.text(), "");
+
+        const afterDeleteRes = await fetch(`${BASE_URL}/api/tasks`);
+        const afterDeleteBody = await afterDeleteRes.json();
+        assert.equal(
+            afterDeleteBody.tasks.some((t) => t.id === createdTask.id),
+            false,
+        );
+
+        const deleteAgainRes = await fetch(`${BASE_URL}/api/tasks/${createdTask.id}`, {
+            method: "DELETE",
+        });
+        assert.equal(deleteAgainRes.status, 404);
+        const deleteAgainBody = await deleteAgainRes.json();
+        assert.equal(typeof deleteAgainBody.error, "string");
+
+        const deleteMissingRes = await fetch(`${BASE_URL}/api/tasks/999`, {
+            method: "DELETE",
+        });
+        assert.equal(deleteMissingRes.status, 404);
+
+        const deleteInvalidIdRes = await fetch(`${BASE_URL}/api/tasks/abc`, {
+            method: "DELETE",
+        });
+        assert.equal(deleteInvalidIdRes.status, 404);
+
         const adminRes = await fetch(`${BASE_URL}/api/admin/export`);
         assert.equal(adminRes.status, 401);
 

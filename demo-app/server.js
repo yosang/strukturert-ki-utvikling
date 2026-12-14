@@ -9,6 +9,22 @@ const tasks = [
     { id: 2, title: "Bygg mekanisk sjekkskript i Node", done: false },
 ];
 
+/**
+ * Leser ut en gyldig oppgave-ID fra en /api/tasks/:id sti.
+ *
+ * @param {string} url
+ * @returns {number | null}
+ */
+function parseTaskId(url) {
+    const match = /^\/api\/tasks\/(\d+)$/.exec(url);
+    if (!match) {
+        return null;
+    }
+
+    const id = Number(match[1]);
+    return Number.isSafeInteger(id) && id > 0 ? id : null;
+}
+
 const server = http.createServer((req, res) => {
     if (req.url === "/api/tasks" && req.method === "GET") {
         res.writeHead(200, { "Content-Type": "application/json; charset=utf-8" });
@@ -43,6 +59,21 @@ const server = http.createServer((req, res) => {
             return res.end(JSON.stringify(newTask));
         });
         return;
+    }
+
+    if (req.url && req.url.startsWith("/api/tasks/") && req.method === "DELETE") {
+        const id = parseTaskId(req.url);
+        const index = id === null ? -1 : tasks.findIndex((t) => t.id === id);
+
+        if (index === -1) {
+            res.writeHead(404, { "Content-Type": "application/json; charset=utf-8" });
+            return res.end(JSON.stringify({ error: "Oppgave ikke funnet" }));
+        }
+
+        tasks.splice(index, 1);
+
+        res.writeHead(204);
+        return res.end();
     }
 
     if (req.url === "/api/admin/export" && req.method === "GET") {
