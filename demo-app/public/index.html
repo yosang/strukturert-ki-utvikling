@@ -4,15 +4,45 @@
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <title>Oppgaveliste</title>
+        <style>
+            .filters {
+                display: flex;
+                gap: 0.5rem;
+                margin: 1rem 0;
+            }
+
+            .filters button {
+                padding: 0.35rem 0.75rem;
+                border: 1px solid #888;
+                background: #fff;
+                color: #111;
+                cursor: pointer;
+            }
+
+            .filters button[aria-pressed="true"] {
+                background: #111;
+                color: #fff;
+                border-color: #111;
+            }
+        </style>
     </head>
     <body>
         <main>
             <h1>Status Mine oppgaver</h1>
             <p>En enkel demo laget for å teste skriptsjekker i praksis.</p>
             <p>Frontend, Backend, Test</p>
+            <div id="filters" class="filters" role="group" aria-label="Filtrer oppgaver">
+                <button type="button" data-filter="all" aria-pressed="true">Alle</button>
+                <button type="button" data-filter="active" aria-pressed="false">Aktive</button>
+                <button type="button" data-filter="done" aria-pressed="false">Ferdige</button>
+            </div>
             <ul id="list"></ul>
+            <p id="empty-state" hidden>Ingen oppgaver i dette filteret.</p>
         </main>
         <script>
+            let activeFilter = "all";
+            let loadToken = 0;
+
             /**
              * Oppdaterer ferdigstatus for en oppgave mot API-et.
              *
@@ -34,43 +64,108 @@
                 return res.json();
             }
 
-            fetch("/api/tasks")
-                .then((res) => res.json())
-                .then((data) => {
-                    const list = document.getElementById("list");
+            /**
+             * Henter oppgaver fra API-et for valgt statusfilter.
+             *
+             * @param {string} status
+             * @returns {Promise<Array<{ id: number, title: string, done: boolean }>>}
+             */
+            async function fetchTasks(status) {
+                const res = await fetch(`/api/tasks?status=${encodeURIComponent(status)}`);
 
-                    data.tasks.forEach((task) => {
-                        const li = document.createElement("li");
-                        const label = document.createElement("label");
-                        const checkbox = document.createElement("input");
-                        const text = document.createElement("span");
+                if (!res.ok) {
+                    throw new Error("Kunne ikke hente oppgaver");
+                }
 
-                        checkbox.type = "checkbox";
-                        checkbox.checked = Boolean(task.done);
-                        text.textContent = ` ${task.title}`;
-                        text.style.textDecoration = task.done ? "line-through" : "none";
+                const data = await res.json();
+                return data.tasks;
+            }
 
-                        checkbox.addEventListener("change", async () => {
-                            const nextDone = checkbox.checked;
-                            checkbox.disabled = true;
+            /**
+             * Tegner oppgavelisten i DOM-en basert på mottatte oppgaver.
+             *
+             * @param {Array<{ id: number, title: string, done: boolean }>} tasks
+             */
+            function renderTasks(tasks) {
+                const list = document.getElementById("list");
+                const emptyState = document.getElementById("empty-state");
 
-                            try {
-                                const updated = await updateTaskDone(task.id, nextDone);
-                                checkbox.checked = Boolean(updated.done);
-                                text.style.textDecoration = updated.done ? "line-through" : "none";
-                            } catch {
-                                checkbox.checked = !nextDone;
-                            } finally {
-                                checkbox.disabled = false;
-                            }
-                        });
+                list.innerHTML = "";
+                emptyState.hidden = tasks.length > 0;
 
-                        label.appendChild(checkbox);
-                        label.appendChild(text);
-                        li.appendChild(label);
-                        list.appendChild(li);
+                tasks.forEach((task) => {
+                    const li = document.createElement("li");
+                    const label = document.createElement("label");
+                    const checkbox = document.createElement("input");
+                    const text = document.createElement("span");
+
+                    checkbox.type = "checkbox";
+                    checkbox.checked = Boolean(task.done);
+                    text.textContent = ` ${task.title}`;
+                    text.style.textDecoration = task.done ? "line-through" : "none";
+
+                    checkbox.addEventListener("change", async () => {
+                        const nextDone = checkbox.checked;
+                        checkbox.disabled = true;
+
+                        try {
+                            await updateTaskDone(task.id, nextDone);
+                            await loadTasks(activeFilter);
+                        } catch {
+                            checkbox.checked = !nextDone;
+                            checkbox.disabled = false;
+                        }
                     });
+
+                    label.appendChild(checkbox);
+                    label.appendChild(text);
+                    li.appendChild(label);
+                    list.appendChild(li);
                 });
+            }
+
+            /**
+             * Henter og viser oppgaver for gitt filter uten å overskrive med gamle svar.
+             *
+             * @param {string} status
+             */
+            async function loadTasks(status) {
+                const currentToken = ++loadToken;
+                const tasks = await fetchTasks(status);
+
+                if (currentToken !== loadToken) {
+                    return;
+                }
+
+                renderTasks(tasks);
+            }
+
+            /**
+             * Oppdaterer valgt filterknapp og laster filtrerte oppgaver.
+             *
+             * @param {string} status
+             */
+            function setActiveFilter(status) {
+                activeFilter = status;
+                const buttons = document.querySelectorAll("#filters button[data-filter]");
+
+                buttons.forEach((button) => {
+                    button.setAttribute("aria-pressed", String(button.dataset.filter === status));
+                });
+
+                loadTasks(status);
+            }
+
+            document.getElementById("filters").addEventListener("click", (event) => {
+                const button = event.target.closest("button[data-filter]");
+                if (!button) {
+                    return;
+                }
+
+                setActiveFilter(button.dataset.filter);
+            });
+
+            loadTasks(activeFilter);
         </script>
     </body>
 </html>

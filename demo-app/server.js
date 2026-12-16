@@ -25,10 +25,45 @@ function parseTaskId(url) {
     return Number.isSafeInteger(id) && id > 0 ? id : null;
 }
 
+/**
+ * Filtrerer oppgavelisten basert på gyldig statusverdi (all, active eller done).
+ *
+ * @param {Array<{ id: number, title: string, done: boolean }>} list
+ * @param {string} status
+ * @returns {Array<{ id: number, title: string, done: boolean }> | null}
+ */
+function filterTasksByStatus(list, status) {
+    if (!status || status === "all") {
+        return list;
+    }
+
+    if (status === "active") {
+        return list.filter((task) => !task.done);
+    }
+
+    if (status === "done") {
+        return list.filter((task) => task.done);
+    }
+
+    return null;
+}
+
 const server = http.createServer((req, res) => {
-    if (req.url === "/api/tasks" && req.method === "GET") {
+    const requestUrl = new URL(req.url || "/", "http://localhost");
+
+    if (requestUrl.pathname === "/api/tasks" && req.method === "GET") {
+        const status = (requestUrl.searchParams.get("status") || "").trim();
+        const filteredTasks = filterTasksByStatus(tasks, status);
+
+        if (filteredTasks === null) {
+            res.writeHead(400, { "Content-Type": "application/json; charset=utf-8" });
+            return res.end(
+                JSON.stringify({ error: "Ugyldig statusfilter. Bruk all, active eller done" }),
+            );
+        }
+
         res.writeHead(200, { "Content-Type": "application/json; charset=utf-8" });
-        return res.end(JSON.stringify({ tasks }));
+        return res.end(JSON.stringify({ tasks: filteredTasks }));
     }
 
     if (req.url === "/api/tasks" && req.method === "POST") {

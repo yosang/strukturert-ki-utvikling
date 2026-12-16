@@ -21,6 +21,39 @@ async function runTests() {
         const body = await tasksRes.json();
         assert.equal(Array.isArray(body.tasks), true);
 
+        const allFilterRes = await fetch(`${BASE_URL}/api/tasks?status=all`);
+        assert.equal(allFilterRes.status, 200);
+        const allFilterBody = await allFilterRes.json();
+        assert.equal(allFilterBody.tasks.length, body.tasks.length);
+
+        const emptyFilterRes = await fetch(`${BASE_URL}/api/tasks?status=`);
+        assert.equal(emptyFilterRes.status, 200);
+        const emptyFilterBody = await emptyFilterRes.json();
+        assert.equal(emptyFilterBody.tasks.length, body.tasks.length);
+
+        const activeFilterRes = await fetch(`${BASE_URL}/api/tasks?status=active`);
+        assert.equal(activeFilterRes.status, 200);
+        const activeFilterBody = await activeFilterRes.json();
+        assert.equal(activeFilterBody.tasks.length, 1);
+        assert.equal(
+            activeFilterBody.tasks.every((t) => t.done === false),
+            true,
+        );
+
+        const doneFilterRes = await fetch(`${BASE_URL}/api/tasks?status=done`);
+        assert.equal(doneFilterRes.status, 200);
+        const doneFilterBody = await doneFilterRes.json();
+        assert.equal(doneFilterBody.tasks.length, 1);
+        assert.equal(
+            doneFilterBody.tasks.every((t) => t.done === true),
+            true,
+        );
+
+        const invalidFilterRes = await fetch(`${BASE_URL}/api/tasks?status=ugyldig`);
+        assert.equal(invalidFilterRes.status, 400);
+        const invalidFilterBody = await invalidFilterRes.json();
+        assert.equal(typeof invalidFilterBody.error, "string");
+
         const createRes = await fetch(`${BASE_URL}/api/tasks`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
@@ -158,6 +191,18 @@ async function runTests() {
             method: "DELETE",
         });
         assert.equal(deleteInvalidIdRes.status, 404);
+
+        const markTaskTwoDoneRes = await fetch(`${BASE_URL}/api/tasks/2`, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ done: true }),
+        });
+        assert.equal(markTaskTwoDoneRes.status, 200);
+
+        const noActiveTasksRes = await fetch(`${BASE_URL}/api/tasks?status=active`);
+        assert.equal(noActiveTasksRes.status, 200);
+        const noActiveTasksBody = await noActiveTasksRes.json();
+        assert.deepEqual(noActiveTasksBody.tasks, []);
 
         const adminRes = await fetch(`${BASE_URL}/api/admin/export`);
         assert.equal(adminRes.status, 401);
