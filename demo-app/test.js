@@ -1,19 +1,56 @@
 const assert = require("assert/strict");
 const { spawn } = require("child_process");
+const fs = require("fs");
+const os = require("os");
+const path = require("path");
 
 const TEST_PORT = 4123;
 const BASE_URL = `http://127.0.0.1:${TEST_PORT}`;
+const LOCAL_DATA_FILE = path.join(__dirname, "data", "tasks.json");
+
+function startServer(dataFile) {
+    return new Promise((resolve, reject) => {
+        const server = spawn(process.execPath, ["server.js"], {
+            cwd: __dirname,
+            env: { ...process.env, PORT: String(TEST_PORT), DATA_FILE: dataFile },
+        });
+        let stderr = "";
+        server.stderr.on("data", (chunk) => {
+            stderr += chunk.toString();
+        });
+        server.stdout.once("data", () => resolve(server));
+        server.once("error", reject);
+        server.once("exit", (code) => {
+            if (code !== 0 && code !== null) {
+                reject(new Error(`Server avsluttet tidlig med kode ${code}: ${stderr}`));
+            }
+        });
+    });
+}
+
+function stopServer(server) {
+    if (!server || server.exitCode !== null) {
+        return Promise.resolve();
+    }
+    return new Promise((resolve) => {
+        server.once("exit", resolve);
+        server.kill();
+    });
+}
 
 async function runTests() {
-    const server = spawn(process.execPath, ["server.js"], {
-        cwd: __dirname,
-        env: { ...process.env, PORT: String(TEST_PORT) },
-    });
+    const localDataBefore = fs.existsSync(LOCAL_DATA_FILE)
+        ? fs.readFileSync(LOCAL_DATA_FILE, "utf8")
+        : null;
+    const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "demo-app-test-"));
+    const testDataFile = path.join(tempDir, "tasks.json");
+    const initialTasks = [
+        { id: 1, title: "Sett opp prosjektregler i AGENTS.md", done: true },
+        { id: 2, title: "Bygg mekanisk sjekkskript i Node", done: false },
+    ];
+    fs.writeFileSync(testDataFile, `${JSON.stringify(initialTasks, null, 4)}\n`, "utf8");
 
-    await new Promise((resolve, reject) => {
-        server.stdout.once("data", resolve);
-        server.once("error", reject);
-    });
+    let server = await startServer(testDataFile);
 
     try {
         const tasksRes = await fetch(`${BASE_URL}/api/tasks`);
@@ -207,9 +244,42 @@ async function runTests() {
         const adminRes = await fetch(`${BASE_URL}/api/admin/export`);
         assert.equal(adminRes.status, 401);
 
+        await stopServer(server);
+        server = await startServer(testDataFile);
+
+        const persistedRes = await fetch(`${BASE_URL}/api/tasks`);
+        assert.equal(persistedRes.status, 200);
+        const persistedBody = await persistedRes.json();
+        assert.deepEqual(persistedBody.tasks, [
+            { id: 1, title: "Sett opp prosjektregler i AGENTS.md", done: true },
+            { id: 2, title: "Bygg mekanisk sjekkskript i Node", done: true },
+        ]);
+
+        const freshDataFile = path.join(tempDir, "nested", "fresh-tasks.json");
+        await stopServer(server);
+        server = await startServer(freshDataFile);
+
+        const emptyStartRes = await fetch(`${BASE_URL}/api/tasks`);
+        assert.equal(emptyStartRes.status, 200);
+        assert.deepEqual((await emptyStartRes.json()).tasks, []);
+
+        const firstTaskRes = await fetch(`${BASE_URL}/api/tasks`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ title: "Første lagrede oppgave" }),
+        });
+        assert.equal(firstTaskRes.status, 201);
+        assert.equal(fs.existsSync(freshDataFile), true);
+
+        const localDataAfter = fs.existsSync(LOCAL_DATA_FILE)
+            ? fs.readFileSync(LOCAL_DATA_FILE, "utf8")
+            : null;
+        assert.equal(localDataAfter, localDataBefore);
+
         console.log("Alle tester i demo-app bestod.");
     } finally {
-        server.kill();
+        await stopServer(server);
+        fs.rmSync(tempDir, { recursive: true, force: true });
     }
 }
 

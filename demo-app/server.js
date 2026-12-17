@@ -3,11 +3,42 @@ const fs = require("fs");
 const path = require("path");
 
 const PORT = process.env.PORT || 4000;
+const DATA_FILE = process.env.DATA_FILE
+    ? path.resolve(process.env.DATA_FILE)
+    : path.join(__dirname, "data", "tasks.json");
 
-const tasks = [
-    { id: 1, title: "Sett opp prosjektregler i AGENTS.md", done: true },
-    { id: 2, title: "Bygg mekanisk sjekkskript i Node", done: false },
-];
+/**
+ * Leser oppgaver fra JSON-filen på disk. Returnerer tom liste hvis filen ikke finnes.
+ *
+ * @returns {Array<{ id: number, title: string, done: boolean }>}
+ */
+function loadTasks() {
+    try {
+        const raw = fs.readFileSync(DATA_FILE, "utf8");
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed)) {
+            throw new Error("Oppgavefilen må inneholde en JSON-liste");
+        }
+        return parsed;
+    } catch (err) {
+        if (err && err.code === "ENOENT") {
+            return [];
+        }
+        throw err;
+    }
+}
+
+/**
+ * Lagrer oppgavelisten til disk og oppretter manglende foreldremappe ved behov.
+ *
+ * @param {Array<{ id: number, title: string, done: boolean }>} taskList
+ */
+function saveTasks(taskList) {
+    fs.mkdirSync(path.dirname(DATA_FILE), { recursive: true });
+    fs.writeFileSync(DATA_FILE, `${JSON.stringify(taskList, null, 4)}\n`, "utf8");
+}
+
+const tasks = loadTasks();
 
 /**
  * Leser ut en gyldig oppgave-ID fra en /api/tasks/:id sti.
@@ -88,6 +119,12 @@ const server = http.createServer((req, res) => {
 
             const nextId = tasks.length ? Math.max(...tasks.map((t) => t.id)) + 1 : 1;
             const newTask = { id: nextId, title, done: false };
+            try {
+                saveTasks([...tasks, newTask]);
+            } catch {
+                res.writeHead(500, { "Content-Type": "application/json; charset=utf-8" });
+                return res.end(JSON.stringify({ error: "Kunne ikke lagre oppgaver" }));
+            }
             tasks.push(newTask);
 
             res.writeHead(201, { "Content-Type": "application/json; charset=utf-8" });
@@ -123,7 +160,15 @@ const server = http.createServer((req, res) => {
                 return res.end(JSON.stringify({ error: "Feltet done må være en boolsk verdi" }));
             }
 
+            const previousDone = task.done;
             task.done = data.done;
+            try {
+                saveTasks(tasks);
+            } catch {
+                task.done = previousDone;
+                res.writeHead(500, { "Content-Type": "application/json; charset=utf-8" });
+                return res.end(JSON.stringify({ error: "Kunne ikke lagre oppgaver" }));
+            }
 
             res.writeHead(200, { "Content-Type": "application/json; charset=utf-8" });
             return res.end(JSON.stringify(task));
@@ -140,6 +185,13 @@ const server = http.createServer((req, res) => {
             return res.end(JSON.stringify({ error: "Oppgave ikke funnet" }));
         }
 
+        const nextTasks = tasks.filter((_, i) => i !== index);
+        try {
+            saveTasks(nextTasks);
+        } catch {
+            res.writeHead(500, { "Content-Type": "application/json; charset=utf-8" });
+            return res.end(JSON.stringify({ error: "Kunne ikke lagre oppgaver" }));
+        }
         tasks.splice(index, 1);
 
         res.writeHead(204);
