@@ -1,9 +1,9 @@
 ---
 name: architecture-docs
 description: >-
-  Oppdaterer passiv prosjektoversikt i ARCHITECTURE.md (modulstruktur og arkitekturgrenser) og docs/adr.md (Architecture Decision Records).
-  Aktiver KUN når en endring berører sikkerhet, autentisering, datamodell, lagring eller ny modulstruktur.
-  Skal aldri kjøres ved vanlige UI endringer, tekstfikser ellre små bugfikser.
+    Oppdaterer passiv prosjektoversikt i ARCHITECTURE.md (modulstruktur og arkitekturgrenser) og docs/adr.md (Architecture Decision Records).
+    Aktiver KUN når en endring berører sikkerhet, autentisering, datamodell, lagring eller ny modulstruktur.
+    Skal aldri kjøres ved vanlige UI endringer, tekstfikser ellre små bugfikser.
 ---
 
 # architecture-docs
