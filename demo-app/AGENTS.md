@@ -10,3 +10,9 @@ Dette er en kompakt oppgaveapp i Node.js med innebygd HTTP server.
 ## Obligatoriske sjekker før commit
 
 - Kjør `npm run format` og `npm test`
+
+## Arkitektur og beslutningslogg
+
+- Moduloversikt og arkitekturgrenser ligger i `ARCHITECTURE.md`, og arkitekturbeslutninger ligger i `docs/adr.md` (leses kun ved behov).
+- Vanlige UI endringer, tekstfikser og små bugfikser skal IKKE dokumenteres der.
+- Når en endring berører sikkerhet, autentisering, datamodell, lagring eller modulstruktur, oppdater dokumentasjonen etter `.agents/skills/architecture-docs/SKILL.md`.
