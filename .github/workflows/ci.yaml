@@ -1,0 +1,30 @@
+name: CI kvalitetssjekk
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: demo-app
+    steps:
+      - name: Hent kode
+        uses: actions/checkout@v4
+      
+      - name: Sett opp node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Installer pakker
+        run: npm ci
+
+      - name: Sjekk kodeformatering med Prettier
+        run: npx prettier --check .
+
+      - name: Kjør integrasjonstester
+        run: npm test
