@@ -57,6 +57,15 @@ async function runTests() {
         assert.equal(tasksRes.status, 200);
         const body = await tasksRes.json();
         assert.equal(Array.isArray(body.tasks), true);
+        assert.deepEqual(body.tasks[0], {
+            id: 1,
+            title: "Sett opp prosjektregler i AGENTS.md",
+            done: true,
+            priority: "middels",
+            category: "",
+        });
+        assert.deepEqual(body.stats, { total: 2, active: 1, done: 1, highPriority: 0 });
+        assert.deepEqual(body.categories, []);
 
         const allFilterRes = await fetch(`${BASE_URL}/api/tasks?status=all`);
         assert.equal(allFilterRes.status, 200);
@@ -101,6 +110,8 @@ async function runTests() {
         assert.equal(createdTask.id, 3);
         assert.equal(createdTask.title, "Ny oppgave");
         assert.equal(createdTask.done, false);
+        assert.equal(createdTask.priority, "middels");
+        assert.equal(createdTask.category, "");
 
         const afterCreateRes = await fetch(`${BASE_URL}/api/tasks`);
         const afterCreateBody = await afterCreateRes.json();
@@ -244,6 +255,106 @@ async function runTests() {
         const adminRes = await fetch(`${BASE_URL}/api/admin/export`);
         assert.equal(adminRes.status, 401);
 
+        const richCreateRes = await fetch(`${BASE_URL}/api/tasks`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                title: "Skriv API-tester",
+                priority: "høy",
+                category: "  Backend  ",
+            }),
+        });
+        assert.equal(richCreateRes.status, 201);
+        const richTask = await richCreateRes.json();
+        assert.equal(richTask.priority, "høy");
+        assert.equal(richTask.category, "Backend");
+
+        const invalidPriorityRes = await fetch(`${BASE_URL}/api/tasks`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ title: "Ugyldig", priority: "kritisk" }),
+        });
+        assert.equal(invalidPriorityRes.status, 400);
+
+        const invalidCategoryRes = await fetch(`${BASE_URL}/api/tasks`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ title: "Ugyldig", category: 123 }),
+        });
+        assert.equal(invalidCategoryRes.status, 400);
+
+        const filterPriorityRes = await fetch(`${BASE_URL}/api/tasks?priority=h%C3%B8y`);
+        assert.equal(filterPriorityRes.status, 200);
+        const filterPriorityBody = await filterPriorityRes.json();
+        assert.equal(filterPriorityBody.tasks.length, 1);
+        assert.equal(filterPriorityBody.tasks[0].id, richTask.id);
+        assert.deepEqual(filterPriorityBody.stats, {
+            total: 3,
+            active: 1,
+            done: 2,
+            highPriority: 1,
+        });
+        assert.deepEqual(filterPriorityBody.categories, ["Backend"]);
+
+        const invalidPriorityFilterRes = await fetch(`${BASE_URL}/api/tasks?priority=feil`);
+        assert.equal(invalidPriorityFilterRes.status, 400);
+
+        const filterCategoryRes = await fetch(`${BASE_URL}/api/tasks?category=backend`);
+        assert.equal(filterCategoryRes.status, 200);
+        assert.equal((await filterCategoryRes.json()).tasks.length, 1);
+
+        const searchTitleRes = await fetch(`${BASE_URL}/api/tasks?q=mekanisk`);
+        assert.equal(searchTitleRes.status, 200);
+        assert.equal((await searchTitleRes.json()).tasks.length, 1);
+
+        const searchCategoryRes = await fetch(`${BASE_URL}/api/tasks?q=BACK`);
+        assert.equal(searchCategoryRes.status, 200);
+        assert.equal((await searchCategoryRes.json()).tasks.length, 1);
+
+        const patchFieldsRes = await fetch(`${BASE_URL}/api/tasks/${richTask.id}`, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ priority: "lav", category: "Test", title: "Oppdatert" }),
+        });
+        assert.equal(patchFieldsRes.status, 200);
+        const patchedTask = await patchFieldsRes.json();
+        assert.equal(patchedTask.priority, "lav");
+        assert.equal(patchedTask.category, "Test");
+        assert.equal(patchedTask.title, "Oppdatert");
+
+        const patchInvalidPriorityRes = await fetch(`${BASE_URL}/api/tasks/${richTask.id}`, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ priority: "feil" }),
+        });
+        assert.equal(patchInvalidPriorityRes.status, 400);
+
+        const patchBlankTitleRes = await fetch(`${BASE_URL}/api/tasks/${richTask.id}`, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ title: "   " }),
+        });
+        assert.equal(patchBlankTitleRes.status, 400);
+
+        const cleanupRichRes = await fetch(`${BASE_URL}/api/tasks/${richTask.id}`, {
+            method: "DELETE",
+        });
+        assert.equal(cleanupRichRes.status, 204);
+
+        const cssRes = await fetch(`${BASE_URL}/css/styles.css`);
+        assert.equal(cssRes.status, 200);
+        assert.match(cssRes.headers.get("content-type"), /text\/css/);
+
+        const varsCssRes = await fetch(`${BASE_URL}/css/imports/variables.css`);
+        assert.equal(varsCssRes.status, 200);
+
+        const jsRes = await fetch(`${BASE_URL}/js/app.js`);
+        assert.equal(jsRes.status, 200);
+        assert.match(jsRes.headers.get("content-type"), /application\/javascript/);
+
+        const traversalRes = await fetch(`${BASE_URL}/%2e%2e/server.js`);
+        assert.equal(traversalRes.status, 404);
+
         await stopServer(server);
         server = await startServer(testDataFile);
 
@@ -251,8 +362,20 @@ async function runTests() {
         assert.equal(persistedRes.status, 200);
         const persistedBody = await persistedRes.json();
         assert.deepEqual(persistedBody.tasks, [
-            { id: 1, title: "Sett opp prosjektregler i AGENTS.md", done: true },
-            { id: 2, title: "Bygg mekanisk sjekkskript i Node", done: true },
+            {
+                id: 1,
+                title: "Sett opp prosjektregler i AGENTS.md",
+                done: true,
+                priority: "middels",
+                category: "",
+            },
+            {
+                id: 2,
+                title: "Bygg mekanisk sjekkskript i Node",
+                done: true,
+                priority: "middels",
+                category: "",
+            },
         ]);
 
         const freshDataFile = path.join(tempDir, "nested", "fresh-tasks.json");
