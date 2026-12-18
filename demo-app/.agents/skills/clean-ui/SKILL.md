@@ -14,6 +14,7 @@ Språkmodeller faller lett tilbake på de samme visuelle og språklige vanene (s
 - Fjern unødvendige badges, pill etiketter og små merkelapper over overskirfter og produktkort som bare gjentar åpenbar informasjon.
 - Unngå tunge `box-shadow` effekter på kort. Bruk heller rolige overflater, tynne `1px` rammer og tydelig luft mellom elementer.
 - Hold overskifter rene uten titler med kolon (Skriv `Mine produkter` fremfor `Oversikt: Mine Produkter`).
+- For verktøyapper i lys drakt, les designreferansen i references/nordic-light-app.md.
 
 ## Regler for tekest
 
