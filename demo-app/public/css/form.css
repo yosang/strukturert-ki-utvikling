@@ -1,0 +1,69 @@
+.task-form {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--space-3);
+}
+
+.field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+}
+
+.field label {
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--text-muted);
+}
+
+.field input,
+.field select {
+    width: 100%;
+    height: 2.5rem;
+    padding: 0 var(--space-3);
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius-sm);
+    font-size: 0.9375rem;
+}
+
+.field input:hover,
+.field select:hover {
+    border-color: var(--border-hover);
+}
+
+.field input::placeholder {
+    color: var(--text-muted);
+}
+
+.field-action {
+    justify-content: flex-end;
+}
+
+.btn-primary {
+    height: 2.5rem;
+    padding: 0 var(--space-4);
+    border: 1px solid var(--brand-primary);
+    border-radius: var(--radius-sm);
+    background-color: var(--brand-primary);
+    color: var(--brand-primary-fg);
+    font-size: 0.9375rem;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.btn-primary:hover {
+    opacity: 0.92;
+}
+
+.btn-primary:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+@media (min-width: 48rem) {
+    .task-form {
+        grid-template-columns: minmax(0, 2fr) minmax(0, 1.1fr) 9rem auto;
+        align-items: end;
+    }
+}

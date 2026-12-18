@@ -3,169 +3,148 @@
     <head>
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <title>Oppgaveliste</title>
-        <style>
-            .filters {
-                display: flex;
-                gap: 0.5rem;
-                margin: 1rem 0;
-            }
-
-            .filters button {
-                padding: 0.35rem 0.75rem;
-                border: 1px solid #888;
-                background: #fff;
-                color: #111;
-                cursor: pointer;
-            }
-
-            .filters button[aria-pressed="true"] {
-                background: #111;
-                color: #fff;
-                border-color: #111;
-            }
-        </style>
+        <title>Oppgaver</title>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+            rel="stylesheet"
+            href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+        />
+        <link rel="stylesheet" href="/css/styles.css" />
+        <script src="/js/app.js" defer></script>
     </head>
     <body>
-        <main>
-            <h1>Dagens oppgaver</h1>
-            <p>En enkel demo laget for å teste skriptsjekker i praksis.</p>
-            <p>Frontend, Backend, Test</p>
-            <div id="filters" class="filters" role="group" aria-label="Filtrer oppgaver">
-                <button type="button" data-filter="all" aria-pressed="true">Alle</button>
-                <button type="button" data-filter="active" aria-pressed="false">Aktive</button>
-                <button type="button" data-filter="done" aria-pressed="false">Ferdige</button>
-            </div>
-            <ul id="list"></ul>
-            <p id="empty-state" hidden>Ingen oppgaver i dette filteret.</p>
+        <main class="page">
+            <header class="page-header">
+                <h1>Oppgaver</h1>
+                <p>Hold oversikt over arbeid etter prioritet, kategori og status.</p>
+            </header>
+
+            <section class="stats" aria-label="Nøkkeltall">
+                <article class="stat-card">
+                    <span class="stat-label">Totalt</span>
+                    <strong class="stat-value" id="stat-total">0</strong>
+                </article>
+                <article class="stat-card">
+                    <span class="stat-label">Aktive</span>
+                    <strong class="stat-value" id="stat-active">0</strong>
+                </article>
+                <article class="stat-card">
+                    <span class="stat-label">Ferdige</span>
+                    <strong class="stat-value stat-value-ok" id="stat-done">0</strong>
+                </article>
+                <article class="stat-card">
+                    <span class="stat-label">Høy prioritet</span>
+                    <strong class="stat-value stat-value-danger" id="stat-high">0</strong>
+                </article>
+            </section>
+
+            <section class="panel" aria-labelledby="new-task-heading">
+                <h2 id="new-task-heading" class="visually-hidden">Ny oppgave</h2>
+                <form id="task-form" class="task-form" novalidate>
+                    <div class="field field-title">
+                        <label for="task-title">Oppgave</label>
+                        <input
+                            id="task-title"
+                            name="title"
+                            type="text"
+                            placeholder="Skriv inn en oppgave"
+                            required
+                            autocomplete="off"
+                        />
+                    </div>
+                    <div class="field">
+                        <label for="task-category">Kategori</label>
+                        <input
+                            id="task-category"
+                            name="category"
+                            type="text"
+                            list="category-suggestions"
+                            placeholder="For eksempel Frontend"
+                            autocomplete="off"
+                        />
+                        <datalist id="category-suggestions"></datalist>
+                    </div>
+                    <div class="field">
+                        <label for="task-priority">Prioritet</label>
+                        <select id="task-priority" name="priority">
+                            <option value="lav">Lav</option>
+                            <option value="middels" selected>Middels</option>
+                            <option value="høy">Høy</option>
+                        </select>
+                    </div>
+                    <div class="field field-action">
+                        <button type="submit" class="btn-primary">Legg til</button>
+                    </div>
+                </form>
+                <p id="form-error" class="feedback-error" role="alert" hidden></p>
+            </section>
+
+            <section class="workspace" aria-label="Oppgaveliste">
+                <div class="toolbar">
+                    <div id="status-tabs" class="tabs" role="tablist" aria-label="Statusfilter">
+                        <button
+                            type="button"
+                            role="tab"
+                            class="tab"
+                            data-status="all"
+                            aria-selected="true"
+                        >
+                            Alle
+                        </button>
+                        <button
+                            type="button"
+                            role="tab"
+                            class="tab"
+                            data-status="active"
+                            aria-selected="false"
+                        >
+                            Aktive
+                        </button>
+                        <button
+                            type="button"
+                            role="tab"
+                            class="tab"
+                            data-status="done"
+                            aria-selected="false"
+                        >
+                            Ferdige
+                        </button>
+                    </div>
+
+                    <div class="toolbar-controls">
+                        <label class="visually-hidden" for="search-input">Søk i oppgaver</label>
+                        <input
+                            id="search-input"
+                            type="search"
+                            placeholder="Søk i tittel eller kategori"
+                            autocomplete="off"
+                        />
+
+                        <label class="visually-hidden" for="filter-priority">Prioritet</label>
+                        <select id="filter-priority" aria-label="Filtrer på prioritet">
+                            <option value="all">Alle prioriteter</option>
+                            <option value="høy">Høy</option>
+                            <option value="middels">Middels</option>
+                            <option value="lav">Lav</option>
+                        </select>
+
+                        <label class="visually-hidden" for="filter-category">Kategori</label>
+                        <select id="filter-category" aria-label="Filtrer på kategori">
+                            <option value="all">Alle kategorier</option>
+                        </select>
+                    </div>
+                </div>
+
+                <p id="list-error" class="feedback-error" role="alert" hidden></p>
+
+                <div class="task-card">
+                    <ul id="task-list" class="task-list"></ul>
+                    <p id="empty-state" class="empty-state" hidden>
+                        Ingen oppgaver samsvarer med valgt filter.
+                    </p>
+                </div>
+            </section>
         </main>
-        <script>
-            let activeFilter = "all";
-            let loadToken = 0;
-
-            /**
-             * Oppdaterer ferdigstatus for en oppgave mot API-et.
-             *
-             * @param {number} taskId
-             * @param {boolean} done
-             * @returns {Promise<{ id: number, title: string, done: boolean }>}
-             */
-            async function updateTaskDone(taskId, done) {
-                const res = await fetch(`/api/tasks/${taskId}`, {
-                    method: "PATCH",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify({ done }),
-                });
-
-                if (!res.ok) {
-                    throw new Error("Kunne ikke oppdatere oppgave");
-                }
-
-                return res.json();
-            }
-
-            /**
-             * Henter oppgaver fra API-et for valgt statusfilter.
-             *
-             * @param {string} status
-             * @returns {Promise<Array<{ id: number, title: string, done: boolean }>>}
-             */
-            async function fetchTasks(status) {
-                const res = await fetch(`/api/tasks?status=${encodeURIComponent(status)}`);
-
-                if (!res.ok) {
-                    throw new Error("Kunne ikke hente oppgaver");
-                }
-
-                const data = await res.json();
-                return data.tasks;
-            }
-
-            /**
-             * Tegner oppgavelisten i DOM-en basert på mottatte oppgaver.
-             *
-             * @param {Array<{ id: number, title: string, done: boolean }>} tasks
-             */
-            function renderTasks(tasks) {
-                const list = document.getElementById("list");
-                const emptyState = document.getElementById("empty-state");
-
-                list.innerHTML = "";
-                emptyState.hidden = tasks.length > 0;
-
-                tasks.forEach((task) => {
-                    const li = document.createElement("li");
-                    const label = document.createElement("label");
-                    const checkbox = document.createElement("input");
-                    const text = document.createElement("span");
-
-                    checkbox.type = "checkbox";
-                    checkbox.checked = Boolean(task.done);
-                    text.textContent = ` ${task.title}`;
-                    text.style.textDecoration = task.done ? "line-through" : "none";
-
-                    checkbox.addEventListener("change", async () => {
-                        const nextDone = checkbox.checked;
-                        checkbox.disabled = true;
-
-                        try {
-                            await updateTaskDone(task.id, nextDone);
-                            await loadTasks(activeFilter);
-                        } catch {
-                            checkbox.checked = !nextDone;
-                            checkbox.disabled = false;
-                        }
-                    });
-
-                    label.appendChild(checkbox);
-                    label.appendChild(text);
-                    li.appendChild(label);
-                    list.appendChild(li);
-                });
-            }
-
-            /**
-             * Henter og viser oppgaver for gitt filter uten å overskrive med gamle svar.
-             *
-             * @param {string} status
-             */
-            async function loadTasks(status) {
-                const currentToken = ++loadToken;
-                const tasks = await fetchTasks(status);
-
-                if (currentToken !== loadToken) {
-                    return;
-                }
-
-                renderTasks(tasks);
-            }
-
-            /**
-             * Oppdaterer valgt filterknapp og laster filtrerte oppgaver.
-             *
-             * @param {string} status
-             */
-            function setActiveFilter(status) {
-                activeFilter = status;
-                const buttons = document.querySelectorAll("#filters button[data-filter]");
-
-                buttons.forEach((button) => {
-                    button.setAttribute("aria-pressed", String(button.dataset.filter === status));
-                });
-
-                loadTasks(status);
-            }
-
-            document.getElementById("filters").addEventListener("click", (event) => {
-                const button = event.target.closest("button[data-filter]");
-                if (!button) {
-                    return;
-                }
-
-                setActiveFilter(button.dataset.filter);
-            });
-
-            loadTasks(activeFilter);
-        </script>
     </body>
 </html>
